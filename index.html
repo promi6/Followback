@@ -60,7 +60,8 @@ a{color:inherit}
 h1{font-size:clamp(36px,6.4vw,58px);line-height:1.04;margin:0 0 14px;font-weight:800;letter-spacing:-.02em;text-wrap:balance;max-width:13ch}
 .lede{font-size:17px;margin:0 0 26px;max-width:46ch}
 .cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.hint{font-size:14px;margin:14px 0 0;opacity:.8}
+.hint{font-size:14px;margin:14px 0 0;opacity:.85}
+.alt{text-decoration:underline;text-underline-offset:3px;cursor:pointer;display:inline-block;padding:6px 0}
 @media (hover:none){.hover-only{display:none}}
 .heroGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:start}
 .heroText{padding-top:clamp(0px,2vw,24px)}
@@ -213,7 +214,7 @@ footer{padding:24px 0 max(28px,env(safe-area-inset-bottom));color:var(--muted);f
           <label class="btn primary big" for="file" tabindex="0" role="button"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Επίλεξε το ZIP</label>
           <button id="demo" class="btn onField big" type="button">Δες ένα δείγμα</button>
         </div>
-        <p class="hint hover-only">ή σύρε το αρχείο οπουδήποτε σε αυτή τη σελίδα</p>
+        <p class="hint"><label for="fileJson" class="alt" tabindex="0" role="button">Έχεις αρχεία JSON αντί για ZIP; Επίλεξέ τα εδώ</label><span class="hover-only"> · ή σύρε το αρχείο οπουδήποτε σε αυτή τη σελίδα</span></p>
         <div id="msg" class="msg" role="status" aria-live="polite" hidden></div>
       </div>
 
@@ -319,7 +320,8 @@ footer{padding:24px 0 max(28px,env(safe-area-inset-bottom));color:var(--muted);f
 </main>
 
 <footer>Η FollowBack δεν συνδέεται με το Instagram ή τη Meta. Τα αποτελέσματα είναι όπως ήταν τη στιγμή της εξαγωγής.</footer>
-<input id="file" class="vh" type="file" multiple tabindex="-1" accept=".zip,.json,.html,.htm,application/zip,application/x-zip-compressed,application/x-zip,application/json,text/html,application/octet-stream" aria-label="Αρχείο εξαγωγής Instagram">
+<input id="fileJson" class="vh" type="file" multiple tabindex="-1" accept=".json" aria-label="Αρχεία JSON του Instagram">
+<input id="file" class="vh" type="file" multiple tabindex="-1" accept=".zip" aria-label="Αρχείο εξαγωγής Instagram">
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <div id="drop" class="drop" hidden>Άφησε εδώ το αρχείο</div>
 
@@ -686,8 +688,9 @@ function demo(){
 }
 
 /* ================= Συμβάντα ================= */
-document.addEventListener('keydown',e=>{const l=e.target.closest&&e.target.closest('label[for=file]');if(l&&(e.key==='Enter'||e.key===' ')){e.preventDefault();$('#file').click()}});
+document.addEventListener('keydown',e=>{const l=e.target.closest&&e.target.closest('label[for=file],label[for=fileJson]');if(l&&(e.key==='Enter'||e.key===' ')){e.preventDefault();document.getElementById(l.htmlFor).click()}});
 $('#file').addEventListener('change',e=>{handleFiles(e.target.files);e.target.value=''});
+$('#fileJson').addEventListener('change',e=>{handleFiles(e.target.files);e.target.value=''});
 $('#demo').addEventListener('click',demo);
 function goStart(){S.pending=null;S.r=null;$('#res').hidden=true;$('#start').hidden=false;$('#reset').hidden=true;msg('');window.scrollTo(0,0)}
 $('#reset').addEventListener('click',goStart);
