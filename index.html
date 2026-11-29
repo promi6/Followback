@@ -151,6 +151,7 @@ select{width:auto;padding-right:8px;flex:none}
 .sw{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;color:var(--ink)}
 .sw input{width:20px;height:20px;accent-color:var(--ok)}
 .list{list-style:none;margin:0;padding:0}
+.tabHint{margin:4px 0 10px;padding:10px 14px;border-radius:14px;background:var(--soft);color:var(--muted);font-size:14px}
 .row{display:grid;grid-template-columns:44px 42px minmax(0,1fr) 44px;align-items:center;gap:6px 10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .chk{display:grid;place-items:center;width:44px;height:44px;cursor:pointer}
 .chk input{appearance:none;-webkit-appearance:none;margin:0;width:26px;height:26px;border-radius:50%;border:2px solid var(--mix);background:var(--card);display:grid;place-items:center;cursor:pointer;transition:background .15s,border-color .15s}
@@ -293,6 +294,7 @@ footer{padding:24px 0 max(28px,env(safe-area-inset-bottom));color:var(--muted);f
 
   <div class="wrap">
     <div class="prog"><span id="progText"></span><span class="meter"><em id="progBar"></em></span><label class="sw"><input id="hideDone" type="checkbox"> Κρύψε όσους τσέκαρες</label></div>
+    <p id="tabHint" class="tabHint" hidden>Αν ένα προφίλ γράφει «Η σελίδα δεν είναι διαθέσιμη», ο λογαριασμός είναι απενεργοποιημένος, προσωρινά ή από το Instagram, ή σε έχει μπλοκάρει. Εκεί δεν γίνεται unfollow, οπότε απλώς τσέκαρέ τον. Αν επιστρέψει, θα τον ξαναδείς στην επόμενη σύγκριση.</p>
     <ul id="list" class="list"></ul>
     <div id="empty" class="empty" hidden></div>
     <div class="more"><button id="more" class="btn ghost" type="button" hidden>Δείξε περισσότερους</button></div>
@@ -657,6 +659,7 @@ function renderList(){
     return`<li class="row${d?' done':''}"><label class="chk"><input type="checkbox" data-k="${esc(k)}"${d?' checked':''} aria-label="Τσέκαρε τον ${esc(x.u)}"></label><span class="av" style="background:${hue(k)}" aria-hidden="true">${esc((x.u.match(/[a-z0-9]/i)||['?'])[0].toUpperCase())}</span><span class="who"><a href="${url}" target="_blank" rel="noopener noreferrer" data-k="${esc(k)}">@${esc(x.u)}</a><small>${esc(sub)}</small></span><a class="go" href="${url}" target="_blank" rel="noopener noreferrer" data-k="${esc(k)}" aria-label="Άνοιγμα προφίλ ${esc(x.u)}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>`}).join('');
   const em=$('#empty');
   if(!a.length){em.innerHTML=q?`<b>Κανένα αποτέλεσμα</b>Κανένα όνομα δεν περιέχει «${esc(q)}».`:hide&&all.length?'<b>Τα τσέκαρες όλα</b>Βγάλε το «Κρύψε όσους τσέκαρες» για να τους ξαναδείς.':`<b>${t.none[0]}</b>${t.none[1]}`;em.hidden=false}else em.hidden=true;
+  $('#tabHint').hidden=!(t.id==='notBack'&&all.length>0);
   $('#more').hidden=a.length<=S.limit;
   $('#more').textContent=`Δείξε περισσότερους (${num(a.length-shown.length)} ακόμα)`;
 }
