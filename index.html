@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FollowBack</title>
+<meta name="description" content="Δες ποιος δεν σε ακολουθεί πίσω στο Instagram, από το επίσημο αρχείο δεδομένων σου. Χωρίς κωδικό, όλα μέσα στη συσκευή σου.">
+<meta name="theme-color" content="#ff3d68">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FollowBack">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff3d68'/%3E%3Ccircle cx='25' cy='33' r='14' fill='none' stroke='%23fff' stroke-width='5'/%3E%3Ccircle cx='39' cy='33' r='14' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm private utility; plain Greek, short lines, no hype.
+   IDEA: reconciling two lists, like ticking a statement against receipts: tick, open, move on.
+   PICTURE: two overlapping circles (they follow you / you follow) with the you-only part lit coral.
+   COLOUR and TYPE: white and ink with one coral field and coral accent; Commissioner (has Greek) + Inter.
+   LAYOUT: start screen = coral hero with the file button, then steps; results screen = summary card, sticky tabs, a checklist. */
+:root{color-scheme:light;--bg:#fff;--ink:#18131a;--muted:#6b6270;--line:#ece6ea;--card:#fff;--soft:#f8f4f6;--acc:#ff3d68;--accDeep:#c81745;--accSoft:#ffe5eb;--onAcc:#1d0710;--field:#ff3d68;--fieldInk:#1d0710;--c1:#efe9f0;--mix:#cbbfca;--ok:#15803d;--okSoft:#e3f5e9;--warn:#8a4b00;--warnSoft:#fff3df;--shadow:0 1px 2px rgba(24,19,26,.05),0 8px 28px rgba(24,19,26,.07)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f0c10;--ink:#f4eff2;--muted:#a69ca5;--line:#2a252c;--card:#18151a;--soft:#1e1a20;--acc:#ff5a7e;--accDeep:#ff8aa3;--accSoft:#3a1520;--onAcc:#1d0710;--field:#2f0f19;--fieldInk:#ffdbe3;--c1:#2a2430;--mix:#4c4251;--ok:#4ade80;--okSoft:#143322;--warn:#ffc46b;--warnSoft:#33240c;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 28px rgba(0,0,0,.35)}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f0c10;--ink:#f4eff2;--muted:#a69ca5;--line:#2a252c;--card:#18151a;--soft:#1e1a20;--acc:#ff5a7e;--accDeep:#ff8aa3;--accSoft:#3a1520;--onAcc:#1d0710;--field:#2f0f19;--fieldInk:#ffdbe3;--c1:#2a2430;--mix:#4c4251;--ok:#4ade80;--okSoft:#143322;--warn:#ffc46b;--warnSoft:#33240c;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 28px rgba(0,0,0,.35)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:140px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.brand,.venn text,.head b,.n{font-family:Commissioner,Inter,system-ui,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:max(18px,env(safe-area-inset-left),4vw)}
+.band{padding-block:clamp(22px,4vw,48px)}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}
+a{color:inherit}
+/* top bar */
+.bar{display:flex;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) max(18px,4vw) 12px;background:var(--field);color:var(--fieldInk)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px;text-decoration:none;letter-spacing:-.01em}
+.brand svg{flex:none}
+.pill{font-size:13px;font-weight:500;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.28)}
+:root[data-theme=dark] .pill{background:rgba(255,255,255,.08)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pill{background:rgba(255,255,255,.08)}}
+.bar .sp{flex:1}
+@media (max-width:540px){.pill{display:none}}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 18px;border-radius:14px;border:1px solid transparent;cursor:pointer;text-decoration:none;white-space:nowrap;transition:transform .12s ease,background .2s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--ink);color:var(--bg)}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+.btn.ghost:hover{border-color:var(--mix)}
+.btn.onField{background:transparent;border-color:currentColor;color:var(--fieldInk)}
+.btn.big{min-height:56px;font-size:17px;padding:0 24px;border-radius:16px}
+.btn.sm{min-height:38px;font-size:14px;padding:0 14px;border-radius:12px}
+.bar .btn.sm{border-color:currentColor;color:var(--fieldInk);background:transparent}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+/* hero */
+.hero{position:relative;overflow:hidden;background:var(--field);color:var(--fieldInk);padding-block:clamp(26px,6vw,72px) clamp(34px,6vw,80px)}
+.hero .wrap{position:relative;z-index:1}
+h1{font-size:clamp(36px,6.4vw,58px);line-height:1.04;margin:0 0 14px;font-weight:800;letter-spacing:-.02em;text-wrap:balance;max-width:13ch}
+.lede{font-size:17px;margin:0 0 26px;max-width:46ch}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.hint{font-size:14px;margin:14px 0 0;opacity:.8}
+@media (hover:none){.hover-only{display:none}}
+.heroGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:start}
+.heroText{padding-top:clamp(0px,2vw,24px)}
+.guide{background:var(--card);color:var(--ink);border-radius:26px;padding:clamp(18px,2.6vw,26px);box-shadow:0 2px 4px rgba(29,7,16,.08),0 24px 60px rgba(29,7,16,.18)}
+.gHead{padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.gHead h2{margin:0 0 4px;font-size:24px}
+.gHead p{margin:0 0 12px;color:var(--muted);font-size:14px}
+.gHead .btn{width:100%;white-space:normal;text-align:center}
+.tiny{font-size:13px!important;color:var(--muted);margin:10px 0 0!important}
+.guide .steps li{background:none;border-radius:0;padding:12px 0;border-top:1px solid var(--line);grid-template-columns:34px minmax(0,1fr);gap:12px}
+.guide .steps li:first-child{border-top:0;padding-top:4px}
+.guide .n{width:34px;height:34px;font-size:15px;background:var(--accSoft);border-color:transparent;color:var(--accDeep)}
+.guide .steps p{font-size:14.5px}
+.guide .steps .en{font-size:12.5px;margin-top:6px;opacity:.85}
+.opts{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.opts li{display:block!important;border:0!important;padding:8px 10px!important;background:var(--soft)!important;border-radius:12px!important;font-size:14px;color:var(--muted)}
+.opts li span{display:block;font-weight:600;color:var(--ink);font-size:14px}
+.opts li b{color:var(--ink)}
+@media (max-width:880px){.heroGrid{grid-template-columns:minmax(0,1fr)}.heroText{padding-top:0}}
+@media (min-width:881px){.heroText{position:sticky;top:28px}}
+.motif{position:absolute;left:-160px;bottom:-170px;width:min(620px,70vw);height:auto;z-index:0;pointer-events:none}
+@media (max-width:880px){.motif{left:auto;right:-150px;top:-60px;bottom:auto;width:380px;opacity:.6}}
+.msg{margin-top:18px;padding:12px 14px;border-radius:14px;background:var(--card);color:var(--ink);font-size:15px;max-width:560px;box-shadow:var(--shadow);display:flex;gap:10px;align-items:flex-start}
+.msg.err{background:#fff;border-left:4px solid var(--accDeep)}
+:root[data-theme=dark] .msg.err{background:var(--card)}
+.msg ul{margin:6px 0 0;padding-left:18px}
+.spin{flex:none;width:18px;height:18px;margin-top:2px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--acc);animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* steps */
+h2{font-size:26px;line-height:1.15;margin:0 0 18px;font-weight:800;letter-spacing:-.01em}
+h3{font-size:18px;margin:0 0 8px;font-weight:800}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:start}
+.n{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-weight:800;font-size:17px}
+.steps b.t{display:block;font-size:16px;margin-bottom:4px}
+.path em{display:inline-flex;align-items:center;gap:6px;font-style:normal}
+.steps p{margin:0;color:var(--muted);font-size:15px}
+.path{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.path span{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px 9px;font-size:14px;font-weight:500;color:var(--ink)}
+.path i{font-style:normal;color:var(--muted)}
+.small{font-size:14px;color:var(--muted);margin:14px 0 0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--shadow)}
+.card p{margin:0 0 8px;color:var(--muted);font-size:15px}
+@media (max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+/* results summary */
+.summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:8px 28px;align-items:center;padding:clamp(16px,3vw,28px)}
+.fig{position:relative;min-height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.venn .r{cursor:pointer}
+.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--onAcc);background:var(--acc);border-radius:999px;padding:3px 10px;margin-bottom:10px}
+.kicker{margin:0 0 6px;color:var(--muted);font-size:14px}
+.head{margin:0 0 4px;font-size:22px;line-height:1.2;font-weight:600}
+.head b{display:block;font-size:clamp(60px,10vw,92px);line-height:.95;color:var(--acc);font-weight:800;letter-spacing:-.03em;margin-bottom:4px}
+.sub{margin:0 0 16px;color:var(--muted);font-size:15px}
+.legend{display:grid;gap:8px}
+.legend button{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;font:inherit;font-size:15px;color:var(--ink);background:var(--soft);border:1px solid transparent;border-radius:14px;padding:10px 14px;min-height:48px;cursor:pointer}
+.legend button:hover{border-color:var(--line)}
+.legend .dot{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--mix)}
+.legend small{display:block;color:var(--muted);font-size:13px}
+.legend .ar{color:var(--muted)}
+.diff{margin:14px 0 0;font-size:14px;color:var(--muted)}
+.diff b{color:var(--ink)}
+@media (max-width:760px){.summary{grid-template-columns:minmax(0,1fr)}.fig{min-height:250px;order:2}}
+/* warnings */
+.warn{background:var(--warnSoft);color:var(--ink);border-radius:18px;padding:14px 16px;margin-bottom:16px;font-size:15px}
+.warn b{color:var(--warn)}
+.warn ul{margin:6px 0 0;padding-left:18px}
+/* toolbar */
+.toolbar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+@supports not (background:color-mix(in srgb,red,blue)){.toolbar{background:var(--bg)}}
+.tabs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:12px 0 10px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;scroll-snap-align:start;font:inherit;font-size:15px;font-weight:500;min-height:42px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap}
+.tabs button span{font-variant-numeric:tabular-nums;color:var(--muted);margin-left:6px}
+.tabs button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.tabs button[aria-selected=true] span{color:inherit;opacity:.7}
+.ctl{display:flex;gap:8px;padding-bottom:12px}
+.search{position:relative;flex:1}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+input[type=search],input[type=text],select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;min-height:44px;padding:0 12px;width:100%}
+.search input{padding-left:38px}
+select{width:auto;padding-right:8px;flex:none}
+/* list */
+.prog{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:16px 0 8px;font-size:14px;color:var(--muted)}
+.prog .meter{flex:1 1 140px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.prog .meter em{display:block;height:100%;width:0;background:var(--ok);border-radius:4px;transition:width .4s ease}
+.sw{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;color:var(--ink)}
+.sw input{width:20px;height:20px;accent-color:var(--ok)}
+.list{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:44px 42px minmax(0,1fr) 44px;align-items:center;gap:6px 10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.chk{display:grid;place-items:center;width:44px;height:44px;cursor:pointer}
+.chk input{appearance:none;-webkit-appearance:none;margin:0;width:26px;height:26px;border-radius:50%;border:2px solid var(--mix);background:var(--card);display:grid;place-items:center;cursor:pointer;transition:background .15s,border-color .15s}
+.chk input:checked{background:var(--ok);border-color:var(--ok)}
+.chk input:checked::after{content:"";width:7px;height:12px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translate(0,-1px) rotate(45deg)}
+.av{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;font-weight:700;font-size:16px;color:#1d0710}
+.who{display:flex;flex-direction:column;min-width:0}
+.who a{font-weight:600;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 0}
+.who a:hover{color:var(--acc)}
+.who small{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.go{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;color:var(--muted);text-decoration:none}
+.go:hover{background:var(--soft);color:var(--ink)}
+.row.done .who a{color:var(--muted);text-decoration:line-through}
+.row.done .av{opacity:.45}
+.empty{text-align:center;padding:42px 12px;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+.more{display:flex;justify-content:center;margin:16px 0}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}
+.saved{margin-top:8px;padding:0}
+.saved summary{cursor:pointer;list-style:none;padding:16px 20px;font-weight:600;display:flex;justify-content:space-between;gap:12px;min-height:52px;align-items:center}
+.saved summary::-webkit-details-marker{display:none}
+.saved summary::after{content:"+";font-size:22px;color:var(--muted);line-height:1}
+.saved[open] summary::after{content:"–"}
+.saved .in{padding:0 20px 18px}
+.saved .acct{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.saved .acct small{display:block;color:var(--muted);font-size:13px}
+.nameRow{display:flex;gap:8px;margin:6px 0 10px}
+.toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-size:15px;font-weight:500;box-shadow:var(--shadow);max-width:calc(100vw - 32px)}
+.drop{position:fixed;inset:10px;z-index:30;border:3px dashed var(--acc);border-radius:24px;background:color-mix(in srgb,var(--bg) 85%,transparent);display:grid;place-items:center;font-size:22px;font-weight:700;pointer-events:none}
+footer{padding:24px 0 max(28px,env(safe-area-inset-bottom));color:var(--muted);font-size:13px;text-align:center}
+@media (max-width:420px){.row{grid-template-columns:40px 38px minmax(0,1fr) 40px;gap:4px 8px}.av{width:38px;height:38px;font-size:15px}.ctl select{max-width:42vw}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="#" id="home" aria-label="FollowBack, αρχική">
+    <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="currentColor"/><circle cx="25" cy="33" r="13" fill="none" stroke="var(--field)" stroke-width="5"/><circle cx="39" cy="33" r="13" fill="var(--field)"/></svg>
+    FollowBack
+  </a>
+  <span class="pill">Χωρίς κωδικό · τοπικά</span>
+  <span class="sp"></span>
+  <button id="reset" class="btn sm" type="button" hidden>Νέα σύγκριση</button>
+</header>
+
+<main>
+<section id="start">
+  <div class="hero">
+    <svg class="motif" viewBox="0 0 560 400" aria-hidden="true">
+      <circle cx="200" cy="200" r="170" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="2"/>
+      <circle cx="360" cy="200" r="170" fill="currentColor" fill-opacity=".09"/>
+      <circle cx="360" cy="200" r="170" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="2"/>
+    </svg>
+    <div class="wrap heroGrid">
+      <div class="heroText">
+        <h1>Δες ποιος δεν σε ακολουθεί πίσω</h1>
+        <p class="lede">Φόρτωσε το αρχείο που σου δίνει το ίδιο το Instagram. Η σύγκριση γίνεται μέσα στη συσκευή σου και δεν ανεβαίνει τίποτα πουθενά.</p>
+        <div class="cta">
+          <label class="btn primary big" for="file" tabindex="0" role="button"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Επίλεξε το ZIP</label>
+          <button id="demo" class="btn onField big" type="button">Δες ένα δείγμα</button>
+        </div>
+        <p class="hint hover-only">ή σύρε το αρχείο οπουδήποτε σε αυτή τη σελίδα</p>
+        <div id="msg" class="msg" role="status" aria-live="polite" hidden></div>
+      </div>
+
+      <div class="guide" id="guide">
+        <div class="gHead">
+          <h2>Πώς κατεβάζεις το αρχείο</h2>
+          <p>Παίρνει 2 λεπτά. Οδηγίες για την τωρινή έκδοση του Instagram (Νοέμβριος 2026).</p>
+          <a class="btn primary" href="https://accountscenter.instagram.com/info_and_permissions/dyi/" target="_blank" rel="noopener noreferrer">Άνοιξε κατευθείαν τη σελίδα εξαγωγής<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <p class="tiny">Ο σύνδεσμος οδηγεί στο ίδιο το Instagram. Αν σου ζητήσει σύνδεση, συνδέσου εκεί. Μετά συνέχισε από το βήμα 2.</p>
+        </div>
+        <ol class="steps">
+          <li><span class="n">1</span><div><b class="t">Βρες την εξαγωγή</b><p>Στην εφαρμογή Instagram πήγαινε στο προφίλ σου και πάτα ☰ πάνω δεξιά. Ανοίγει η οθόνη «Ρυθμίσεις και δραστηριότητα». Το «Κέντρο λογαριασμών» είναι <b>τέρμα πάνω</b>, στην ενότητα «Ο λογαριασμός σας».</p>
+            <div class="path"><span>Κέντρο λογαριασμών</span><em><i>›</i><span>Οι πληροφορίες και τα δικαιώματά σας</span></em><em><i>›</i><span>Εξαγωγή των πληροφοριών σας</span></em></div>
+            <p class="en">Στα αγγλικά: Accounts Center › Your information and permissions › Export your information. Σε κάποια κινητά το Κέντρο λογαριασμών λέγεται πλέον «Meta Account». Μην πας στο «Αρχειοθέτηση και λήψη»: εκείνο είναι για τις δικές σου ιστορίες.</p></div></li>
+          <li><span class="n">2</span><div><b class="t">Ξεκίνα μια νέα εξαγωγή</b>
+            <div class="path"><span>Δημιουργία εξαγωγής</span><em><i>›</i><span>το προφίλ σου στο Instagram</span></em><em><i>›</i><span>Εξαγωγή στη συσκευή</span></em></div>
+            <p class="en">Create export › Export to device</p></div></li>
+          <li><span class="n">3</span><div><b class="t">Άλλαξε 3 ρυθμίσεις</b><p>Πάτα την καθεμία, διάλεξε και μετά «Αποθήκευση».</p>
+            <ul class="opts">
+              <li><span>Προσαρμογή πληροφοριών</span>Γράφει «Όλες οι διαθέσιμες πληροφορίες». Ξετσέκαρε όλα και άφησε μόνο <b>Ακόλουθοι και ακολουθούμενοι</b>, στην ενότητα «Συνδέσεις».</li>
+              <li><span>Χρονικό διάστημα</span>Γράφει «Πέρυσι». Άλλαξέ το σε <b>Από την αρχή</b>, αλλιώς θα λείπουν οι παλιοί ακόλουθοι.</li>
+              <li><span>Μορφή</span>Γράφει «HTML». Άλλαξέ τη σε <b>JSON</b>.</li>
+            </ul>
+            <p>Την «Ποιότητα μέσων» και την «Ειδοποίηση» άφησέ τες όπως είναι.</p>
+            <p class="en">Customize information: Followers and following · Date range: All time · Format: JSON</p></div></li>
+          <li><span class="n">4</span><div><b class="t">Πάτα «Έναρξη εξαγωγής»</b><p>Μπορεί να σου ζητήσει τον κωδικό σου. Τον γράφεις μόνο μέσα στο Instagram, ποτέ σε άλλη εφαρμογή.</p></div></li>
+          <li><span class="n">5</span><div><b class="t">Κατέβασε το ZIP</b><p>Όταν έρθει η ειδοποίηση ή το email, συνήθως σε λίγα λεπτά, γύρνα στο «Εξαγωγή των πληροφοριών σας» και πάτα <b>Λήψη</b>. Η λήψη μένει διαθέσιμη 4 μέρες.</p></div></li>
+          <li><span class="n">6</span><div><b class="t">Φόρτωσέ το εδώ</b><p>Πάτα «Επίλεξε το ZIP» και διάλεξέ το από τις <b>Λήψεις</b>: στο iPhone μέσα στην εφαρμογή Αρχεία, στο Android στα Αρχεία ή Λήψεις. Μην το αποσυμπιέσεις. Αν ήρθαν 2 ή περισσότερα ZIP, διάλεξέ τα όλα μαζί.</p></div></li>
+        </ol>
+        <p class="tiny">Τα ονόματα αλλάζουν λίγο από έκδοση σε έκδοση, π.χ. «Κέντρο διαχείρισης λογαριασμών» ή «Οι πληροφορίες και οι άδειές σας». Αν δεν βρίσκεις κάτι, ψάξε τη λέξη «Εξαγωγή».</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap band two">
+    <div class="card">
+      <h3>Γιατί χωρίς κωδικό</h3>
+      <p>Εφαρμογές που ζητούν τον κωδικό σου μπορούν να σου πάρουν τον λογαριασμό. Το Instagram επίσης μπλοκάρει λογαριασμούς που ελέγχονται αυτόματα.</p>
+      <p>Εδώ διαβάζεται μόνο το αρχείο που σου δίνει το ίδιο το Instagram. Η σελίδα δεν στέλνει πουθενά τα δεδομένα σου.</p>
+    </div>
+    <div class="card" id="installCard" hidden>
+      <h3>Βάλ' το στην αρχική οθόνη</h3>
+      <p id="installText"></p>
+      <button id="installBtn" class="btn primary" type="button" hidden>Εγκατάσταση</button>
+    </div>
+  </div>
+</section>
+
+<section id="res" hidden>
+  <div class="wrap band" style="padding-bottom:16px">
+    <div id="warn" class="warn" role="alert" hidden></div>
+    <div class="card summary">
+      <div class="fig"><svg id="venn" class="venn" role="img" aria-label="Διάγραμμα: ακόλουθοι και ακολουθούμενοι"></svg></div>
+      <div>
+        <span id="demoTag" class="tag" hidden>Δείγμα με φανταστικούς λογαριασμούς</span>
+        <p id="kicker" class="kicker"></p>
+        <h2 class="head"><b id="bigN">0</b>δεν σε ακολουθούν πίσω</h2>
+        <p id="bigSub" class="sub"></p>
+        <div id="legend" class="legend"></div>
+        <p id="diff" class="diff"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="wrap">
+      <div id="tabs" class="tabs" role="tablist" aria-label="Λίστες"></div>
+      <div class="ctl">
+        <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Αναζήτηση" aria-label="Αναζήτηση ονόματος" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+        <select id="sort" aria-label="Ταξινόμηση">
+          <option value="old">Παλαιότερα</option>
+          <option value="new">Νεότερα</option>
+          <option value="az">Α → Ω</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="prog"><span id="progText"></span><span class="meter"><em id="progBar"></em></span><label class="sw"><input id="hideDone" type="checkbox"> Κρύψε όσους τσέκαρες</label></div>
+    <ul id="list" class="list"></ul>
+    <div id="empty" class="empty" hidden></div>
+    <div class="more"><button id="more" class="btn ghost" type="button" hidden>Δείξε περισσότερους</button></div>
+    <div class="actions">
+      <button id="copy" class="btn ghost" type="button">Αντιγραφή λίστας</button>
+      <button id="share" class="btn ghost" type="button" hidden>Κοινοποίηση</button>
+      <button id="csv" class="btn ghost" type="button" hidden>Λήψη CSV</button>
+    </div>
+    <details id="saved" class="card saved">
+      <summary>Ιστορικό και σύγκριση με παλιότερο αρχείο</summary>
+      <div class="in">
+        <p id="savedInfo" class="small" style="margin-top:0"></p>
+        <div id="nameBox" hidden>
+          <label for="acctName" class="small" style="display:block;margin:0 0 4px">Όνομα λογαριασμού, για να κρατιέται ιστορικό</label>
+          <div class="nameRow"><input id="acctName" type="text" placeholder="π.χ. to_onoma_mou" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="acctSave" class="btn primary" type="button">Αποθήκευση</button></div>
+        </div>
+        <div id="savedList"></div>
+      </div>
+    </details>
+  </div>
+</section>
+</main>
+
+<footer>Η FollowBack δεν συνδέεται με το Instagram ή τη Meta. Τα αποτελέσματα είναι όπως ήταν τη στιγμή της εξαγωγής.</footer>
+<input id="file" class="vh" type="file" multiple tabindex="-1" aria-label="Αρχείο εξαγωγής Instagram">
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<div id="drop" class="drop" hidden>Άφησε εδώ το αρχείο</div>
+
+<script>
+{
+/* ================= Βοηθητικά ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=n=>Number(n).toLocaleString('el-GR');
+const fmtDay=t=>t?new Date(t*1000).toLocaleDateString('el-GR',{day:'numeric',month:'short',year:'numeric'}):'';
+const plural=(n,one,many)=>`${num(n)} ${n===1?one:many}`;
+let store=null;try{store=window.localStorage;store.setItem('fb:t','1');store.removeItem('fb:t')}catch(e){store=null}
+const LS={get(k,d){try{const v=store&&store.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{if(!store)return false;store.setItem(k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{store&&store.removeItem(k)}catch(e){}},keys(){try{return store?Object.keys(store):[]}catch(e){return[]}}};
+let topLevel=false;try{topLevel=window.top===window.self}catch(e){}
+
+/* ================= Ανάγνωση ZIP (χωρίς βιβλιοθήκες, χωρίς να φορτωθεί όλο το αρχείο) ================= */
+const utf8=new TextDecoder('utf-8');
+function zerr(code){const e=new Error(code);e.code=code;return e}
+async function readZip(blob,depth){
+  depth=depth||0;
+  const size=blob.size;if(size<22)throw zerr('notzip');
+  const tl=Math.min(size,65557+20),tail=new DataView(await blob.slice(size-tl).arrayBuffer());
+  let e=-1;for(let i=tl-22;i>=0;i--){if(tail.getUint32(i,true)===0x06054b50){e=i;break}}
+  if(e<0)throw zerr('notzip');
+  let n=tail.getUint16(e+10,true),cdSize=tail.getUint32(e+12,true),cdOff=tail.getUint32(e+16,true);
+  if((n===0xffff||cdSize===0xffffffff||cdOff===0xffffffff)&&e>=20&&tail.getUint32(e-20,true)===0x07064b50){
+    const z=Number(tail.getBigUint64(e-12,true)),zd=new DataView(await blob.slice(z,z+56).arrayBuffer());
+    if(zd.getUint32(0,true)!==0x06064b50)throw zerr('badzip');
+    n=Number(zd.getBigUint64(32,true));cdSize=Number(zd.getBigUint64(40,true));cdOff=Number(zd.getBigUint64(48,true));
+  }
+  if(cdOff+cdSize>size)throw zerr('badzip');
+  const cd=new DataView(await blob.slice(cdOff,cdOff+cdSize).arrayBuffer()),cu=new Uint8Array(cd.buffer),out=[];
+  let p=0;
+  for(let k=0;k<n&&p+46<=cd.byteLength&&cd.getUint32(p,true)===0x02014b50;k++){
+    const flags=cd.getUint16(p+8,true),m=cd.getUint16(p+10,true),nl=cd.getUint16(p+28,true),el=cd.getUint16(p+30,true),cl=cd.getUint16(p+32,true);
+    let cs=cd.getUint32(p+20,true),us=cd.getUint32(p+24,true),lo=cd.getUint32(p+42,true);
+    const name=utf8.decode(cu.subarray(p+46,p+46+nl));
+    for(let x=p+46+nl,end=x+el;x+4<=end;){const id=cd.getUint16(x,true),sz=cd.getUint16(x+2,true);if(id===1){let q=x+4;if(us===0xffffffff){us=Number(cd.getBigUint64(q,true));q+=8}if(cs===0xffffffff){cs=Number(cd.getBigUint64(q,true));q+=8}if(lo===0xffffffff)lo=Number(cd.getBigUint64(q,true))}x+=4+sz}
+    p+=46+nl+el+cl;
+    const kd=name.endsWith('/')?null:kindOf(name);
+    if(!kd)continue;
+    if(flags&1){out.push({name,kd,error:'encrypted'});continue}
+    const lh=new DataView(await blob.slice(lo,lo+30).arrayBuffer());
+    if(lh.byteLength<30||lh.getUint32(0,true)!==0x04034b50){out.push({name,kd,error:'badzip'});continue}
+    const st=lo+30+lh.getUint16(26,true)+lh.getUint16(28,true),part=blob.slice(st,st+cs);
+    let body;
+    try{
+      if(m===0)body=part;
+      else if(m===8){
+        if(typeof DecompressionStream==='undefined')throw zerr('nodecomp');
+        body=await new Response(part.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+      }else{out.push({name,kd,error:'method'});continue}
+      if(kd.k==='zip'){if(depth<2)out.push(...await readZip(body,depth+1));continue}
+      out.push({name,kd,text:await body.text()});
+    }catch(err){if(err&&err.code==='nodecomp')throw err;out.push({name,kd,error:'badzip'})}
+  }
+  return out;
+}
+
+/* ================= Αναγνώριση αρχείων Instagram ================= */
+function kindOf(path){
+  const b=String(path).split(/[\\/]/).pop().toLowerCase().replace(/\s*\(\d+\)(?=\.[a-z]+$)/,'');
+  let m;
+  if((m=/^followers(?:_(\d+))?\.(json|html?)$/.exec(b)))return{k:'followers',part:+(m[1]||1),fmt:m[2]==='json'?'json':'html'};
+  if((m=/^following(?:_(\d+))?\.(json|html?)$/.exec(b)))return{k:'following',part:+(m[1]||1),fmt:m[2]==='json'?'json':'html'};
+  if((m=/^pending_follow_requests\.(json|html?)$/.exec(b)))return{k:'pending',part:1,fmt:m[1]==='json'?'json':'html'};
+  if(b==='personal_information.json')return{k:'me'};
+  if(b==='connections.json')return{k:'legacy'};
+  if(b.endsWith('.zip'))return{k:'zip'};
+  return null;
+}
+const RESERVED=new Set(['p','reel','reels','tv','stories','explore','accounts','direct','about','legal','developer','_u','u','web','challenge','privacy','oauth','api','graphql','emails','session','login','signup','ar','lite','help']);
+const okHandle=v=>{if(typeof v!=='string')return'';v=v.trim().replace(/^@/,'');return /^[A-Za-z0-9._]{1,30}$/.test(v)&&!RESERVED.has(v.toLowerCase())?v:''};
+function handleFromUrl(h){
+  if(typeof h!=='string')return'';
+  const m=/^(?:https?:\/\/)?(?:www\.|m\.)?instagram\.com\/(?:_u\/)?([A-Za-z0-9._]{1,30})\/?(?:[?#].*)?$/i.exec(h.trim());
+  return m?okHandle(m[1]):'';
+}
+function recordOf(o){
+  if(!o||typeof o!=='object'||Array.isArray(o))return null;
+  let url='',val='',title='',t=+o.timestamp||0;
+  if(Array.isArray(o.string_list_data)){
+    const s=o.string_list_data.find(x=>x&&typeof x==='object'&&!Array.isArray(x));
+    if(s){url=handleFromUrl(s.href);val=okHandle(s.value);t=+s.timestamp||t}
+    title=okHandle(o.title);
+  }else if(Array.isArray(o.label_values)){
+    for(const lv of o.label_values){
+      if(!lv||typeof lv!=='object')continue;
+      url=url||handleFromUrl(lv.href)||handleFromUrl(lv.value);
+      if(/user|χρήστ/i.test(String(lv.label||'')))val=val||okHandle(lv.value);
+    }
+  }else{
+    url=handleFromUrl(o.href)||handleFromUrl(o.url)||handleFromUrl(o.profile_url);
+    val=okHandle(o.username)||okHandle(o.value);title=okHandle(o.title);
+  }
+  const u=url||val||title;
+  if(!u)return null;
+  if(t>1e12)t=Math.round(t/1000);
+  return{u,t:t>0?t:0,conflict:!!(url&&val&&url.toLowerCase()!==val.toLowerCase())};
+}
+const flat=a=>a.reduce((r,x)=>Array.isArray(x)?r.concat(flat(x)):(r.push(x),r),[]);
+function recordList(j){
+  if(Array.isArray(j))return flat(j);
+  if(j&&typeof j==='object'){
+    for(const k of['relationships_followers','relationships_following','relationships_follow_requests_sent'])if(Array.isArray(j[k]))return flat(j[k]);
+    const arrs=Object.keys(j).filter(k=>Array.isArray(j[k]));
+    if(arrs.length===1)return flat(j[arrs[0]]);
+    if(recordOf(j))return[j];
+  }
+  throw zerr('structure');
+}
+function parseJSON(text){
+  let j;try{j=JSON.parse(String(text).replace(/^﻿/,''))}catch(e){throw zerr('json')}
+  const list=recordList(j),records=[];let rejected=0,conflicts=0;
+  for(const x of list){const r=recordOf(x);if(r){records.push(r);if(r.conflict)conflicts++}else rejected++}
+  return{records,rejected,conflicts};
+}
+const MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11,ιαν:0,φεβ:1,μαρ:2,απρ:3,μαι:4,ιουν:5,ιουλ:6,αυγ:7,σεπ:8,οκτ:9,νοε:10,δεκ:11};
+function parseDate(s){
+  s=String(s||'').trim();if(!s)return 0;
+  const m=/^([^\s\d,]+?)\.?\s+(\d{1,2}),?\s+(\d{4})(?:,?\s+(\d{1,2}):(\d{2})\s*([^\s\d]*))?/.exec(s);
+  if(m){
+    const w=m[1].normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(),key=w.startsWith('ιου')?w.slice(0,4):w.slice(0,3);
+    if(key in MON){
+      let h=+(m[4]||0);const ap=(m[6]||'').toLowerCase().replace(/\./g,'');
+      if((ap==='pm'||ap==='μμ')&&h<12)h+=12;if((ap==='am'||ap==='πμ')&&h===12)h=0;
+      return Math.round(new Date(+m[3],MON[key],+m[2],h,+(m[5]||0)).getTime()/1000);
+    }
+  }
+  const ms=Date.parse(s);return isNaN(ms)?0:Math.round(ms/1000);
+}
+function parseHTML(text){
+  const d=new DOMParser().parseFromString(text,'text/html'),records=[];
+  d.querySelectorAll('a[href]').forEach(a=>{
+    const href=a.getAttribute('href')||'';if(!/instagram\.com/i.test(href))return;
+    const u=handleFromUrl(href)||okHandle(a.textContent);if(!u)return;
+    const sib=a.parentElement&&a.parentElement.nextElementSibling;
+    records.push({u,t:sib?parseDate(sib.textContent):0,conflict:false});
+  });
+  if(!records.length&&!/instagram/i.test(text))throw zerr('structure');
+  return{records,rejected:0,conflicts:0};
+}
+function meFrom(text){
+  let u='';try{(function w(o){if(u||!o||typeof o!=='object')return;for(const k of Object.keys(o)){const v=o[k];if(/^(username|όνομα χρήστη)$/i.test(k)&&v&&typeof v==='object'&&typeof v.value==='string'){u=okHandle(v.value);if(u)return}w(v)}})(JSON.parse(text))}catch(e){}
+  return u;
+}
+function guessKind(name,text){
+  if(/^\s*[\[{]/.test(text)){
+    if(/"relationships_following"/.test(text))return{k:'following',part:1,fmt:'json'};
+    if(/"relationships_followers"/.test(text))return{k:'followers',part:1,fmt:'json'};
+  }
+  return null;
+}
+function nameInfo(path){
+  const m=/instagram-([A-Za-z0-9._]{1,30})-(\d{4})-(\d{2})-(\d{2})/i.exec(String(path));
+  return m?{user:okHandle(m[1]),date:Math.round(new Date(+m[2],+m[3]-1,+m[4],12).getTime()/1000)}:null;
+}
+
+/* ================= Συλλογή αρχείων → λίστες ================= */
+const newAcc=()=>({src:[],me:'',user:'',date:0,unknown:[],skipped:[]});
+function addSource(acc,path,kd,text,error){
+  const ni=nameInfo(path);if(ni){acc.user=acc.user||ni.user;acc.date=Math.max(acc.date,ni.date)}
+  if(kd.k==='me'){if(text)acc.me=acc.me||meFrom(text);return}
+  if(kd.k==='legacy'){
+    try{const j=JSON.parse(text);for(const k of['followers','following'])if(j&&j[k]&&typeof j[k]==='object'&&!Array.isArray(j[k])){
+      const records=Object.keys(j[k]).map(u=>okHandle(u)?{u:okHandle(u),t:Math.round((Date.parse(j[k][u])||0)/1000),conflict:false}:null).filter(Boolean);
+      acc.src.push({path,k,part:1,fmt:'json',records,rejected:0,conflicts:0,error:''})}}catch(e){}
+    return;
+  }
+  const s={path,k:kd.k,part:kd.part,fmt:kd.fmt,records:[],rejected:0,conflicts:0,error:error||''};
+  if(!s.error){try{Object.assign(s,kd.fmt==='html'?parseHTML(text):parseJSON(text))}catch(e){s.error=e.code||'json'}}
+  acc.src.push(s);
+}
+function combine(acc){
+  const res={issues:[],lists:{}};
+  for(const k of['followers','following','pending']){
+    const ss=acc.src.filter(s=>s.k===k),bad=ss.filter(s=>s.error),good=ss.filter(s=>!s.error);
+    const parts=new Map();for(const s of good){if(!parts.has(s.part))parts.set(s.part,[]);parts.get(s.part).push(s)}
+    const map=new Map();let rejected=0,conflicts=0;
+    let deleted=0;
+    for(const s of good){rejected+=s.rejected;conflicts+=s.conflicts;for(const r of s.records){const key=r.u.toLowerCase();if(key.startsWith('__deleted__')){deleted++;continue}const old=map.get(key);if(!old)map.set(key,{u:r.u,t:r.t});else if(!old.t&&r.t)old.t=r.t}}
+    const max=parts.size?Math.max(...parts.keys()):0,missing=[];for(let i=1;i<=max;i++)if(!parts.has(i))missing.push(i);
+    res.lists[k]={present:good.length>0,map,files:good.length,bad,missing,rejected,conflicts,deleted,dupParts:[...parts.values()].some(a=>a.length>1)};
+  }
+  return res;
+}
+
+/* ================= Σύγκριση ================= */
+function compare(fr,fg,pe){
+  const pick=(a,b,inB)=>{const o=[];for(const[k,v]of a)if(b.has(k)===inB)o.push(v);return o};
+  return{fr,fg,notBack:pick(fg,fr,false),fans:pick(fr,fg,false),mutual:pick(fg,fr,true),pending:pe?[...pe.values()]:[],lost:null,gained:null,prev:null};
+}
+
+/* ================= Κατάσταση ================= */
+const TABS=[
+  {id:'notBack',name:'Δεν σε ακολουθούν πίσω',w:'ακολουθείς από',none:['Όλοι σε ακολουθούν πίσω','Κάθε λογαριασμός που ακολουθείς σε ακολουθεί κι αυτός.']},
+  {id:'fans',name:'Δεν τους ακολουθείς πίσω',w:'σε ακολουθεί από',none:['Κανείς εδώ','Ακολουθείς πίσω όλους τους ακολούθους σου.']},
+  {id:'mutual',name:'Αμοιβαίοι',w:'ακολουθείς από',none:['Κανείς εδώ','Δεν υπάρχουν αμοιβαίοι λογαριασμοί.']},
+  {id:'lost',name:'Σταμάτησαν να σε ακολουθούν',w:'',none:['Κανείς','Κανείς δεν σταμάτησε να σε ακολουθεί από το προηγούμενο αρχείο.']},
+  {id:'gained',name:'Νέοι ακόλουθοι',w:'σε ακολουθεί από',none:['Κανείς','Δεν υπάρχουν νέοι ακόλουθοι από το προηγούμενο αρχείο.']},
+  {id:'pending',name:'Εκκρεμή αιτήματα',w:'αίτημα από',none:['Κανένα','Δεν έχεις αιτήματα σε εκκρεμότητα.']}];
+const S={r:null,tab:'notBack',limit:100,demo:false,acct:'',date:0,shownDate:0,pending:null,done:new Set()};
+const acctKey=()=>(S.acct||'_').toLowerCase();
+
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,2400)}
+function msg(html,kind){const m=$('#msg');if(!html){m.hidden=true;return}m.className='msg'+(kind==='err'?' err':'');m.innerHTML=(kind==='busy'?'<span class="spin" aria-hidden="true"></span>':'')+'<div>'+html+'</div>';m.hidden=false}
+const ERR={json:'δεν είναι έγκυρο JSON (ίσως κόπηκε το κατέβασμα)',structure:'έχει μορφή που δεν αναγνωρίζω',encrypted:'είναι κλειδωμένο με κωδικό',badzip:'είναι χαλασμένο μέσα στο ZIP',method:'είναι συμπιεσμένο με τρόπο που δεν υποστηρίζεται'};
+
+/* ================= Αρχεία από τον χρήστη ================= */
+async function isZip(f){try{const b=new Uint8Array(await f.slice(0,4).arrayBuffer());return b[0]===0x50&&b[1]===0x4b&&(b[2]===3||b[2]===5)&&(b[3]===4||b[3]===6)}catch(e){return /\.zip$/i.test(f.name)}}
+async function handleFiles(list){
+  const files=[...list];if(!files.length)return;
+  S.demo=false;if(!$('#res').hidden&&S.pending){$('#res').hidden=true;$('#start').hidden=false;$('#reset').hidden=true}msg('Διαβάζω το αρχείο…','busy');
+  const acc=S.pending||newAcc();
+  try{
+    for(const f of files){
+      const ni=nameInfo(f.name);if(ni){acc.user=acc.user||ni.user;acc.date=Math.max(acc.date,ni.date)}
+      if(await isZip(f)){
+        const ents=await readZip(f);
+        for(const e of ents)addSource(acc,e.name,e.kd,e.text,e.error);
+        if(!ents.some(e=>e.kd.k==='followers'||e.kd.k==='following'||e.kd.k==='legacy'))acc.skipped.push(f.name);
+      }else{
+        if(f.size>300*1024*1024){acc.unknown.push(f.name);continue}
+        const text=await f.text(),kd=kindOf(f.name)||guessKind(f.name,text);
+        if(kd&&kd.k!=='zip')addSource(acc,f.name,kd,text);else acc.unknown.push(f.name);
+      }
+    }
+  }catch(err){
+    S.pending=null;
+    msg(err&&err.code==='nodecomp'?'Ο browser σου είναι παλιός και δεν ανοίγει ZIP. Ενημέρωσε το κινητό, ή αποσυμπίεσε το ZIP (στο iPhone: πάτα το στην εφαρμογή Αρχεία) και επίλεξε τα <b>followers_1.json</b> και <b>following.json</b>.':err&&err.code==='notzip'?'Αυτό το αρχείο δεν ανοίγει σαν ZIP. Ίσως δεν κατέβηκε ολόκληρο. Κατέβασέ το ξανά από το Instagram.':'Δεν μπόρεσα να διαβάσω το αρχείο. Κατέβασέ το ξανά από το Instagram και ξαναδοκίμασε.','err');
+    return;
+  }
+  finish(acc);
+}
+function finish(acc){
+  const c=combine(acc),F=c.lists.followers,G=c.lists.following;
+  const bad=[...F.bad,...G.bad];
+  if(bad.length){
+    S.pending=null;
+    msg('Κάποια αρχεία δεν διαβάζονται, οπότε η σύγκριση θα έβγαζε λάθη:<ul>'+bad.map(s=>`<li><b>${esc(s.path.split(/[\\/]/).pop())}</b> ${ERR[s.error]||ERR.json}</li>`).join('')+'</ul>Κατέβασε ξανά την εξαγωγή από το Instagram.','err');
+    return;
+  }
+  if(!F.present&&!G.present){
+    S.pending=null;
+    const html=acc.src.some(s=>s.fmt==='html')||acc.unknown.some(n=>/\.html?$/i.test(n));
+    msg('Δεν βρήκα λίστες ακολούθων μέσα σε '+(acc.unknown.length+acc.skipped.length>1?'αυτά τα αρχεία':'αυτό το αρχείο')+'. Στην εξαγωγή διάλεξε <b>Followers and following</b>, εύρος <b>All time</b> και μορφή <b>JSON</b>.'+(html?'':' Αν διάλεξες αρχεία ένα-ένα, χρειάζονται τα <b>followers_1.json</b> και <b>following.json</b>.'),'err');
+    return;
+  }
+  if(!F.present||!G.present){
+    S.pending=acc;
+    msg(`Βρήκα μόνο ${F.present?'τους ακολούθους σου':'όσους ακολουθείς'}. Επίλεξε και το <b>${F.present?'following.json':'followers_1.json'}</b> για να γίνει η σύγκριση.`,'err');
+    return;
+  }
+  const missing=[...F.missing.map(i=>'followers_'+i+'.json'),...G.missing.map(i=>'following_'+i+'.json')];
+  S.pending=missing.length?acc:null;
+  msg('');
+  const warn=[];
+  if(missing.length)warn.push(`<b>Λείπουν αρχεία:</b> ${missing.map(esc).join(', ')}. Χωρίς αυτά κάποιοι θα φαίνονται λάθος. Επίλεξε το ZIP ολόκληρο ή πρόσθεσε το αρχείο που λείπει. <span style="display:block;margin-top:10px"><label for="file" class="btn sm ghost" tabindex="0" role="button" style="background:var(--card)">Πρόσθεσε αρχείο</label></span>`);
+  const del=F.deleted+G.deleted;if(del)warn.push(`Δεν μέτρησα ${plural(del,'λογαριασμό που έχει διαγραφεί','λογαριασμούς που έχουν διαγραφεί')} (το Instagram τους γράφει ως «__deleted__»).`);
+  const rej=F.rejected+G.rejected;if(rej)warn.push(`Αγνόησα ${plural(rej,'εγγραφή','εγγραφές')} χωρίς έγκυρο όνομα λογαριασμού.`);
+  if(F.dupParts||G.dupParts)warn.push('Βρήκα το ίδιο κομμάτι λίστας δύο φορές. Τα ένωσα χωρίς διπλότυπα. Αν είναι από διαφορετικές εξαγωγές, φόρτωσε μόνο τη νεότερη.');
+  const pe=c.lists.pending.present?c.lists.pending.map:null;
+  show(compare(F.map,G.map,pe),{user:acc.user||acc.me,date:acc.date,warn,incomplete:missing.length>0});
+}
+
+/* ================= Εμφάνιση ================= */
+function show(r,o){
+  S.r=r;S.acct=o.user||'';S.tab='notBack';S.limit=100;$('#q').value='';
+  S.date=o.date||Math.floor(Date.now()/1000);S.shownDate=S.demo?0:(o.date||0);
+  if(!S.demo){
+    const snaps=LS.get('fb:snaps:'+acctKey(),[]);
+    const prev=snaps.filter(s=>s.d<S.date-43200).pop();
+    if(prev){const old=new Set(prev.fr);r.prev=prev;r.lost=prev.fr.filter(k=>!r.fr.has(k)).map(k=>({u:k,t:0}));r.gained=[...r.fr].filter(([k])=>!old.has(k)).map(x=>x[1])}
+    if(!o.incomplete)saveSnap();
+  }
+  S.incomplete=!!o.incomplete;
+  S.done=new Set(S.demo?[]:LS.get('fb:done:'+acctKey(),[]));
+  $('#warn').innerHTML=(o.warn||[]).map(w=>`<div>${w}</div>`).join('');$('#warn').hidden=!(o.warn||[]).length;
+  $('#start').hidden=true;$('#res').hidden=false;$('#reset').hidden=false;
+  renderSummary();renderList();renderSaved();
+  window.scrollTo(0,0);
+}
+function saveSnap(){
+  if(S.demo||!store||!S.r)return;
+  const k='fb:snaps:'+acctKey();let snaps=LS.get(k,[]).filter(s=>Math.abs(s.d-S.date)>43200);
+  snaps.push({d:S.date,saved:Date.now(),fr:[...S.r.fr.keys()],fg:[...S.r.fg.keys()]});snaps.sort((a,b)=>a.d-b.d);snaps=snaps.slice(-8);
+  while(snaps.length&&!LS.set(k,snaps))snaps.shift();
+}
+function drawVenn(){
+  const s=$('#venn'),r=S.r;if(!r||$('#res').hidden)return;
+  const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const R=Math.max(40,Math.min(H*0.38,W*0.26)),cy=H/2+14,c1=W/2-R*0.6,c2=W/2+R*0.6,sm=W<420,fs=sm?22:Math.round(R*0.24),lf=sm?13:15;
+  const lab=(x,t,a)=>`<text x="${x}" y="${cy-R-14}" text-anchor="${a}" font-size="${lf}" font-weight="600" fill="var(--muted)">${t}</text>`;
+  const cnt=(x,n,fill,id,room)=>{const t=num(n),f=Math.max(12,Math.min(fs,room/(t.length*0.62)));return`<text class="r" data-t="${id}" x="${x}" y="${cy+f*0.36}" text-anchor="middle" font-size="${f.toFixed(1)}" font-weight="800" fill="${fill}">${t}</text>`};
+  s.innerHTML=`<defs><clipPath id="vclip"><circle cx="${c1}" cy="${cy}" r="${R}"/></clipPath></defs>
+  <circle class="r" data-t="fans" cx="${c1}" cy="${cy}" r="${R}" fill="var(--c1)"/>
+  <circle class="r" data-t="notBack" cx="${c2}" cy="${cy}" r="${R}" fill="var(--acc)"/>
+  <circle class="r" data-t="mutual" cx="${c2}" cy="${cy}" r="${R}" fill="var(--mix)" clip-path="url(#vclip)"/>
+  ${lab(c1-R*0.95,'Σε ακολουθούν','start')}${lab(c2+R*0.95,'Ακολουθείς','end')}
+  ${cnt(c1-R*0.58,r.fans.length,'var(--ink)','fans',R*1.05)}${cnt(W/2,r.mutual.length,'var(--ink)','mutual',R*0.74)}${cnt(c2+R*0.58,r.notBack.length,'var(--onAcc)','notBack',R*1.05)}`;
+}
+const vennRO=new ResizeObserver(drawVenn);vennRO.observe($('#venn'));
+function renderSummary(){
+  const r=S.r,ng=r.fg.size,nf=r.fr.size;
+  $('#demoTag').hidden=!S.demo;
+  $('#kicker').textContent=[S.acct?'@'+S.acct:'',S.shownDate?'αρχείο της '+fmtDay(S.shownDate):''].filter(Boolean).join(' · ');
+  $('#bigN').textContent=num(r.notBack.length);
+  $('#bigSub').textContent=`από τους ${num(ng)} που ακολουθείς${ng?` (${Math.round(r.notBack.length/ng*100)}%)`:''} · σε ακολουθούν ${num(nf)}`;
+  const L=[['notBack','var(--acc)','Ακολουθείς, δεν σε ακολουθούν'],['mutual','var(--mix)','Ακολουθείτε ο ένας τον άλλον'],['fans','var(--c1)','Σε ακολουθούν, δεν τους ακολουθείς']];
+  $('#legend').innerHTML=L.map(([id,c,d])=>`<button type="button" data-t="${id}"><span class="dot" style="background:${c}"></span><span>${TABS.find(t=>t.id===id).name}<small>${d}</small></span><span class="ar" aria-hidden="true">›</span></button>`).join('');
+  let d='';
+  if(r.prev)d=`Σε σχέση με το αρχείο της <b>${fmtDay(r.prev.d)}</b>: <b>${num(r.lost.length)}</b> σταμάτησαν να σε ακολουθούν και <b>${num(r.gained.length)}</b> είναι νέοι ακόλουθοι.`;
+  else if(!S.demo&&store&&!S.incomplete)d='Κράτησα αυτή τη λίστα στη συσκευή σου. Την επόμενη φορά που θα φορτώσεις νεότερο αρχείο θα δεις ποιος σταμάτησε να σε ακολουθεί.';
+  $('#diff').innerHTML=d;
+  requestAnimationFrame(drawVenn);
+}
+function current(){
+  const r=S.r,t=TABS.find(x=>x.id===S.tab)||TABS[0],q=$('#q').value.trim().toLowerCase().replace(/^@/,''),so=$('#sort').value,hide=$('#hideDone').checked;
+  const all=r[t.id]||[];
+  let a=all.filter(x=>(!q||x.u.toLowerCase().includes(q))&&(!hide||!S.done.has(x.u.toLowerCase())));
+  const cmp=so==='az'?(x,y)=>x.u.localeCompare(y.u,'en',{sensitivity:'base'}):so==='new'?(x,y)=>(y.t||0)-(x.t||0)||x.u.localeCompare(y.u):(x,y)=>(x.t||9e12)-(y.t||9e12)||x.u.localeCompare(y.u);
+  return{t,all,a:a.slice().sort(cmp),q,hide};
+}
+const HUES=['#ffc2cf','#ffd8a8','#c9e8b2','#b9e3f0','#d9c9f5','#f6d0ec','#fff0a8','#c6d4ff'];
+const hue=u=>{let h=0;for(const c of u)h=(h*31+c.charCodeAt(0))>>>0;return HUES[h%HUES.length]};
+function renderList(){
+  const r=S.r,tabs=TABS.filter(x=>Array.isArray(r[x.id])&&(x.id!=='pending'||r.pending.length));
+  if(!tabs.some(x=>x.id===S.tab))S.tab='notBack';
+  $('#tabs').innerHTML=tabs.map(x=>`<button type="button" role="tab" data-t="${x.id}" aria-selected="${x.id===S.tab}">${x.name}<span>${num(r[x.id].length)}</span></button>`).join('');
+  const{t,all,a,q,hide}=current(),shown=a.slice(0,S.limit);
+  const doneN=all.filter(x=>S.done.has(x.u.toLowerCase())).length;
+  $('#progText').textContent=all.length?`Τσέκαρες ${num(doneN)} από ${num(all.length)}`:'';
+  $('#progBar').style.width=all.length?(doneN/all.length*100)+'%':'0';
+  $('#list').innerHTML=shown.map(x=>{
+    const k=x.u.toLowerCase(),d=S.done.has(k),url='https://www.instagram.com/'+encodeURIComponent(x.u)+'/',
+      sub=t.id==='lost'?'δεν εμφανίζεται πια στους ακολούθους σου':(x.t&&t.w?t.w+' '+fmtDay(x.t):'');
+    return`<li class="row${d?' done':''}"><label class="chk"><input type="checkbox" data-k="${esc(k)}"${d?' checked':''} aria-label="Τσέκαρε τον ${esc(x.u)}"></label><span class="av" style="background:${hue(k)}" aria-hidden="true">${esc((x.u.match(/[a-z0-9]/i)||['?'])[0].toUpperCase())}</span><span class="who"><a href="${url}" target="_blank" rel="noopener noreferrer" data-k="${esc(k)}">@${esc(x.u)}</a><small>${esc(sub)}</small></span><a class="go" href="${url}" target="_blank" rel="noopener noreferrer" data-k="${esc(k)}" aria-label="Άνοιγμα προφίλ ${esc(x.u)}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>`}).join('');
+  const em=$('#empty');
+  if(!a.length){em.innerHTML=q?`<b>Κανένα αποτέλεσμα</b>Κανένα όνομα δεν περιέχει «${esc(q)}».`:hide&&all.length?'<b>Τα τσέκαρες όλα</b>Βγάλε το «Κρύψε όσους τσέκαρες» για να τους ξαναδείς.':`<b>${t.none[0]}</b>${t.none[1]}`;em.hidden=false}else em.hidden=true;
+  $('#more').hidden=a.length<=S.limit;
+  $('#more').textContent=`Δείξε περισσότερους (${num(a.length-shown.length)} ακόμα)`;
+}
+function renderSaved(){
+  const info=$('#savedInfo');
+  $('#nameBox').hidden=S.demo||!store||!!S.acct;
+  if(S.demo)info.textContent='Στο δείγμα δεν αποθηκεύεται τίποτα.';
+  else if(!store)info.textContent='Αυτός ο browser δεν επιτρέπει αποθήκευση εδώ, οπότε δεν κρατιέται ιστορικό. Από την εφαρμογή στην αρχική οθόνη δουλεύει κανονικά.';
+  else info.textContent='Κρατάω στη συσκευή σου μόνο τα ονόματα από κάθε αρχείο (έως 8 ανά λογαριασμό) και ποιους τσέκαρες. Τίποτα δεν φεύγει από τη συσκευή.';
+  const accts=LS.keys().filter(k=>k.startsWith('fb:snaps:')).map(k=>({key:k.slice(9),snaps:LS.get(k,[])})).filter(a=>a.snaps.length);
+  $('#savedList').innerHTML=accts.map(a=>`<div class="acct"><span>${a.key==='_'?'Χωρίς όνομα':'@'+esc(a.key)}<small>${plural(a.snaps.length,'αρχείο','αρχεία')} · τελευταίο ${fmtDay(a.snaps[a.snaps.length-1].d)}</small></span><button class="btn sm ghost" type="button" data-del="${esc(a.key)}">Διαγραφή</button></div>`).join('');
+}
+
+/* ================= Δείγμα ================= */
+function demo(){
+  const a='maria.k nikos_travel eleni.art giorgos.fit sofia_bakes kostas.dev anna.reads petros.jpg dimitra_x yannis.music katerina.v lefteris.surf christina.m vasilis_photo ioanna.design thanos.gr irene.fit alex.eats mixalis_r despina.nature panos.cars zoe.vibes stavros.code eva.k babis.films'.split(' ');
+  const b='thessaloniki.food athens.daily greek.memes fit.with.lena chef.kostas travel_gr_spots hoops.greece crypto.daily.gr art.of.leaf'.split(' ');
+  const now=Math.floor(Date.now()/1000),d=i=>now-86400*(20+i*41);
+  const fg=new Map(),fr=new Map();
+  a.slice(0,20).concat(b).forEach((u,i)=>fg.set(u,{u,t:d(i)}));
+  a.filter((u,i)=>i%5!==3).forEach((u,i)=>fr.set(u,{u,t:d(i+2)}));
+  S.demo=true;S.pending=null;msg('');
+  show(compare(fr,fg,null),{user:'',date:now,warn:[]});
+}
+
+/* ================= Συμβάντα ================= */
+document.addEventListener('keydown',e=>{const l=e.target.closest&&e.target.closest('label[for=file]');if(l&&(e.key==='Enter'||e.key===' ')){e.preventDefault();$('#file').click()}});
+$('#file').addEventListener('change',e=>{handleFiles(e.target.files);e.target.value=''});
+$('#demo').addEventListener('click',demo);
+function goStart(){S.pending=null;S.r=null;$('#res').hidden=true;$('#start').hidden=false;$('#reset').hidden=true;msg('');window.scrollTo(0,0)}
+$('#reset').addEventListener('click',goStart);
+$('#home').addEventListener('click',e=>{e.preventDefault();if(S.r)goStart()});
+const pickTab=id=>{S.tab=id;S.limit=100;renderList();const tb=document.querySelector('.toolbar');window.scrollTo({top:tb.getBoundingClientRect().top+window.scrollY-2,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){S.tab=b.dataset.t;S.limit=100;renderList()}});
+$('#legend').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)pickTab(b.dataset.t)});
+$('#venn').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)pickTab(b.dataset.t)});
+$('#q').addEventListener('input',()=>{S.limit=100;renderList()});
+$('#sort').addEventListener('change',renderList);
+$('#hideDone').addEventListener('change',renderList);
+$('#more').addEventListener('click',()=>{S.limit+=200;renderList()});
+const persistDone=()=>{if(!S.demo)LS.set('fb:done:'+acctKey(),[...S.done])};
+function setDone(k,on){on?S.done.add(k):S.done.delete(k);persistDone()}
+$('#list').addEventListener('change',e=>{
+  const c=e.target.closest('input[data-k]');if(!c)return;
+  setDone(c.dataset.k,c.checked);c.closest('li').classList.toggle('done',c.checked);
+  const{all}=current(),n=all.filter(x=>S.done.has(x.u.toLowerCase())).length;
+  $('#progText').textContent=`Τσέκαρες ${num(n)} από ${num(all.length)}`;$('#progBar').style.width=(all.length?n/all.length*100:0)+'%';
+});
+$('#list').addEventListener('click',e=>{
+  const l=e.target.closest('a[data-k]');if(!l)return;
+  const k=l.dataset.k,li=l.closest('li');
+  if(!S.done.has(k)){setDone(k,true);li.classList.add('done');const c=li.querySelector('input');if(c)c.checked=true;
+    const{all}=current(),n=all.filter(x=>S.done.has(x.u.toLowerCase())).length;$('#progText').textContent=`Τσέκαρες ${num(n)} από ${num(all.length)}`;$('#progBar').style.width=(all.length?n/all.length*100:0)+'%'}
+});
+async function copyText(txt){
+  try{await navigator.clipboard.writeText(txt);return true}catch(e){}
+  const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+  let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();return ok;
+}
+$('#copy').addEventListener('click',async()=>{const{a}=current();if(!a.length){toast('Η λίστα είναι άδεια');return}toast(await copyText(a.map(x=>'@'+x.u).join('\n'))?`Αντιγράφηκαν ${plural(a.length,'όνομα','ονόματα')}`:'Η αντιγραφή δεν επιτράπηκε εδώ')});
+if(topLevel){
+  if(navigator.share){$('#share').hidden=false;$('#share').addEventListener('click',async()=>{const{t,a}=current();try{await navigator.share({title:t.name,text:t.name+':\n'+a.map(x=>'@'+x.u).join('\n')})}catch(e){}})}
+  $('#csv').hidden=false;
+  $('#csv').addEventListener('click',()=>{
+    const{t,a}=current(),rows=[['username','profile','date']].concat(a.map(x=>[x.u,'https://www.instagram.com/'+x.u+'/',x.t?new Date(x.t*1000).toISOString().slice(0,10):'']));
+    const blob=new Blob(['﻿'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+    const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download='followback-'+t.id+'.csv';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),4000);
+  });
+}
+$('#acctSave').addEventListener('click',()=>{
+  const v=okHandle($('#acctName').value);if(!v){toast('Γράψε ένα έγκυρο όνομα λογαριασμού');return}
+  const oldK='fb:snaps:_',snaps=LS.get(oldK,[]);
+  S.acct=v;LS.del(oldK);
+  const merged=LS.get('fb:snaps:'+acctKey(),[]).concat(snaps).sort((a,b)=>a.d-b.d).filter((s,i,arr)=>!i||Math.abs(s.d-arr[i-1].d)>43200).slice(-8);
+  LS.set('fb:snaps:'+acctKey(),merged);
+  const dn=LS.get('fb:done:_',[]);LS.del('fb:done:_');S.done=new Set([...LS.get('fb:done:'+acctKey(),[]),...dn]);persistDone();
+  renderSummary();renderSaved();toast('Αποθηκεύτηκε για τον @'+v);
+});
+$('#savedList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-del]');if(!b)return;
+  if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Σίγουρα;';setTimeout(()=>{if(b.isConnected){b.dataset.armed='';b.textContent='Διαγραφή'}},3000);return}
+  const k=b.dataset.del;LS.del('fb:snaps:'+k);LS.del('fb:done:'+k);
+  if(k===acctKey()){S.done=new Set();if(S.r){S.r.prev=null;S.r.lost=null;S.r.gained=null;renderSummary();renderList()}}
+  renderSaved();toast('Διαγράφηκε');
+});
+/* σύρσιμο αρχείου */
+let dragN=0;const dz=$('#drop');
+addEventListener('dragenter',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){dragN++;dz.hidden=false}});
+addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;dz.hidden=true}});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();dragN=0;dz.hidden=true;if(e.dataTransfer&&e.dataTransfer.files.length){if(S.r&&!S.pending)goStart();handleFiles(e.dataTransfer.files)}});
+
+/* ================= Εγκατάσταση στο κινητό ================= */
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if(topLevel&&!standalone&&/^https?:$/.test(location.protocol)){
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  let deferred=null;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#installCard').hidden=false;$('#installText').textContent='Βάλ\' το στην αρχική οθόνη σαν κανονική εφαρμογή. Δουλεύει και χωρίς ίντερνετ.';$('#installBtn').hidden=false});
+  $('#installBtn').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('#installBtn').hidden=true});
+  if(ios){$('#installCard').hidden=false;$('#installText').innerHTML='Στο Safari πάτα το κουμπί <b>Κοινή χρήση</b> (τετράγωνο με βέλος), μετά <b>Προσθήκη στην οθόνη Αφετηρίας</b>. Θα ανοίγει σαν εφαρμογή και θα δουλεύει χωρίς ίντερνετ.'}
+}
+if(topLevel&&'serviceWorker' in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+
+window.FollowBack={readZip,kindOf,parseJSON,parseHTML,parseDate,handleFromUrl,recordOf,combine,compare,addSource,newAcc,handleFiles};
+}
+</script>
+</body>
+</html>
